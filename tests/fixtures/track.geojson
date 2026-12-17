@@ -1,0 +1,26 @@
+{
+  "type": "FeatureCollection",
+  "name": "sample-survey",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {"type": "Point", "coordinates": [-79.383184, 43.653226, 156.3]},
+      "properties": {"time": "2024-06-15T18:00:00Z", "rel_alt_m": 80.0}
+    },
+    {
+      "type": "Feature",
+      "geometry": {"type": "Point", "coordinates": [-79.383164, 43.653246, 156.5]},
+      "properties": {"time": "2024-06-15T18:00:01Z", "rel_alt_m": 80.2}
+    },
+    {
+      "type": "Feature",
+      "geometry": {"type": "Point", "coordinates": [-79.383144, 43.653266, 156.7]},
+      "properties": {"time": "2024-06-15T18:00:02Z", "rel_alt_m": 80.4}
+    },
+    {
+      "type": "Feature",
+      "geometry": {"type": "Point", "coordinates": [-79.383124, 43.653286, 156.8]},
+      "properties": {"time": "2024-06-15T18:00:03Z", "rel_alt_m": 80.5}
+    }
+  ]
+}

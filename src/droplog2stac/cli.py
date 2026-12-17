@@ -16,13 +16,18 @@ def main(argv: list[str] | None = None) -> int:
     """Run the ``droplog2stac`` command. Returns a process exit code."""
     parser = argparse.ArgumentParser(
         prog="droplog2stac",
-        description="Convert drone, drop-log, and edge telemetry captures into STAC and GeoParquet.",
+        description="Convert drone flight logs into STAC catalogs and GeoParquet.",
     )
     parser.add_argument("--version", action="version", version=f"droplog2stac {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     build = commands.add_parser("build", help="Write a STAC catalog and GeoParquet file")
-    build.add_argument("--log", required=True, type=Path, help="Drop log (.dlog, .csv, .jsonl, or .json)")
+    build.add_argument(
+        "--log",
+        required=True,
+        type=Path,
+        help="Flight log: drop-log CSV/JSON, PX4 or ArduPilot CSV, DJI SRT/CSV, GPX, or GeoJSON",
+    )
     build.add_argument("--out", required=True, type=Path, help="Output directory")
     build.add_argument("--photos", type=Path, help="Directory of images and JSON sidecars")
     build.add_argument("--camera", type=Path, help="Camera model JSON or flat YAML")

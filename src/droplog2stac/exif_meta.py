@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 import struct
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -58,7 +59,7 @@ def read_jpeg_tags(path: Path) -> JpegTags:
     )
 
 
-def _app1_segments(blob: bytes):
+def _app1_segments(blob: bytes) -> Iterator[tuple[int, bytes]]:
     index = 2
     limit = len(blob)
     while index + 1 < limit:

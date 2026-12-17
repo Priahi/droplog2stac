@@ -24,7 +24,11 @@ def test_missing_field(tmp_path):
 
 def test_nonpositive_focal_and_bad_suffix(tmp_path):
     path = tmp_path / "cam.yaml"
-    path.write_text("id: x\nfocal_length_mm: 0\nsensor_width_mm: 1\nsensor_height_mm: 1\nimage_width_px: 10\nimage_height_px: 10\n", encoding="utf-8")
+    path.write_text(
+        "id: x\nfocal_length_mm: 0\nsensor_width_mm: 1\nsensor_height_mm: 1\n"
+        "image_width_px: 10\nimage_height_px: 10\n",
+        encoding="utf-8",
+    )
     with pytest.raises(DroplogError, match="positive"):
         load_camera(path)
     other = tmp_path / "cam.txt"

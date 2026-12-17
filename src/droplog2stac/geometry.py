@@ -237,9 +237,22 @@ def _matmul(
     left: tuple[tuple[float, float, float], ...],
     right: tuple[tuple[float, float, float], ...],
 ) -> tuple[tuple[float, float, float], ...]:
-    return tuple(
-        tuple(sum(left[row][k] * right[k][col] for k in range(3)) for col in range(3))
-        for row in range(3)
+    return (
+        (
+            sum(left[0][k] * right[k][0] for k in range(3)),
+            sum(left[0][k] * right[k][1] for k in range(3)),
+            sum(left[0][k] * right[k][2] for k in range(3)),
+        ),
+        (
+            sum(left[1][k] * right[k][0] for k in range(3)),
+            sum(left[1][k] * right[k][1] for k in range(3)),
+            sum(left[1][k] * right[k][2] for k in range(3)),
+        ),
+        (
+            sum(left[2][k] * right[k][0] for k in range(3)),
+            sum(left[2][k] * right[k][1] for k in range(3)),
+            sum(left[2][k] * right[k][2] for k in range(3)),
+        ),
     )
 
 
@@ -247,7 +260,11 @@ def _matvec(
     matrix: tuple[tuple[float, float, float], ...],
     vector: tuple[float, float, float],
 ) -> tuple[float, float, float]:
-    return tuple(sum(matrix[row][col] * vector[col] for col in range(3)) for row in range(3))
+    return (
+        sum(matrix[0][col] * vector[col] for col in range(3)),
+        sum(matrix[1][col] * vector[col] for col in range(3)),
+        sum(matrix[2][col] * vector[col] for col in range(3)),
+    )
 
 
 def _unit(vector: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -259,7 +276,7 @@ def _unit(vector: tuple[float, float, float]) -> tuple[float, float, float]:
 
 def _signed_area(ring: tuple[tuple[float, float], ...]) -> float:
     area = 0.0
-    for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False):
         area += x1 * y2 - x2 * y1
     return 0.5 * area
 

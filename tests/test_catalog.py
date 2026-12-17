@@ -23,6 +23,9 @@ def test_geojson_odm_and_directory_validation(tmp_path, fixtures):
     assert lines[1].startswith("IMG_0001.JPG ")
     collection = json.loads(result.collection_path.read_text(encoding="utf-8"))
     assert collection["title"] == "Synthetic survey"
+    assert collection["droplog2stac:source_format"] == "drop-log"
+    assert collection["droplog2stac:sample_count"] == 3
+    assert result.source_format == "drop-log"
 
 
 def test_second_build_removes_stale_items_and_is_deterministic(tmp_path, fixtures):

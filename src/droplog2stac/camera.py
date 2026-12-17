@@ -69,7 +69,7 @@ def _load_flat_yaml(text: str, source: Path) -> dict:
     return data
 
 
-def _parse_scalar(value: str, source: Path, lineno: int):
+def _parse_scalar(value: str, source: Path, lineno: int) -> str | int | float:
     if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
         return value[1:-1]
     if re.fullmatch(r"[+-]?\d+", value):

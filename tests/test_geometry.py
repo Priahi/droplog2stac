@@ -24,7 +24,7 @@ def _principal_m(footprint, lat=0.0, lon=0.0):
 
 def _area(ring):
     total = 0.0
-    for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False):
         total += x1 * y2 - x2 * y1
     return 0.5 * total
 

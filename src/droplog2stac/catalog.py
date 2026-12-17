@@ -40,6 +40,9 @@ _MEDIA_TYPES = {
     ".ndjson": "application/x-ndjson",
     ".yaml": "application/yaml",
     ".yml": "application/yaml",
+    ".gpx": "application/gpx+xml",
+    ".geojson": "application/geo+json",
+    ".srt": "application/x-subrip",
 }
 
 
@@ -56,6 +59,7 @@ class BuildResult:
     item_count: int
     stac_version: str
     collection_id: str
+    source_format: str
 
 
 def build_catalog(
@@ -74,7 +78,7 @@ def build_catalog(
     title: str | None = None,
     platform: str | None = None,
 ) -> BuildResult:
-    """Convert one drop log into a catalog directory."""
+    """Convert one flight log into a catalog directory."""
     if stac_version not in STAC_VERSIONS:
         raise DroplogError("stac version must be 1.0.0 or 1.1.0")
     if _ITEM_ID.fullmatch(collection_id) is None:
@@ -118,13 +122,25 @@ def build_catalog(
         source_href=relative_href(source, destination),
         source_type=media_type(source.name),
     )
+    source_format = log.metadata.get("source_format") or "drop-log"
+    collection["droplog2stac:sample_count"] = len(log.samples)
+    collection["droplog2stac:source_format"] = source_format
     errors: list[str] = []
     for item in items:
         errors.extend(validate_item(item, stac_version))
     errors.extend(validate_collection(collection, items, stac_version))
     if errors:
         raise DroplogError("catalog failed STAC validation:\n" + "\n".join(errors))
-    return _write(destination, items_dir, collection, prepared, stac_version, collection_id, platform_name)
+    return _write(
+        destination,
+        items_dir,
+        collection,
+        prepared,
+        stac_version,
+        collection_id,
+        platform_name,
+        source_format,
+    )
 
 
 def relative_href(target: Path, start: Path) -> str:
@@ -182,6 +198,7 @@ def _write(
     stac_version: str,
     collection_id: str,
     platform_name: str,
+    source_format: str,
 ) -> BuildResult:
     destination.mkdir(parents=True, exist_ok=True)
     items_dir.mkdir(parents=True, exist_ok=True)
@@ -218,6 +235,7 @@ def _write(
         item_count=len(item_paths),
         stac_version=stac_version,
         collection_id=collection_id,
+        source_format=source_format,
     )
 
 

@@ -59,6 +59,27 @@ def test_build_and_validate_smoke(tmp_path, fixtures):
     assert "Valid catalog" in validate.stdout
 
 
+def test_gpx_cli_build_and_validate(tmp_path, fixtures):
+    out = tmp_path / "gpx"
+    build = _run(
+        [
+            "build",
+            "--log",
+            str(fixtures / "survey.gpx"),
+            "--camera",
+            str(fixtures / "camera.json"),
+            "--ground-elevation",
+            "76.3",
+            "--out",
+            str(out),
+        ]
+    )
+    assert build.returncode == 0, build.stderr
+    assert "Wrote 4 STAC 1.1.0 items" in build.stdout
+    validate = _run(["validate", str(out)])
+    assert validate.returncode == 0, validate.stderr
+
+
 def test_validate_missing_and_build_missing_log(tmp_path):
     missing = _run(["validate", str(tmp_path / "empty")])
     assert missing.returncode == 1
