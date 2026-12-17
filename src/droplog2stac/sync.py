@@ -47,7 +47,10 @@ def sync_captures(
     return captures
 
 
-def estimate_clock_offset(samples: tuple[TelemetrySample, ...] | list[TelemetrySample], images: list[ImageMetadata]) -> float:
+def estimate_clock_offset(
+    samples: tuple[TelemetrySample, ...] | list[TelemetrySample],
+    images: list[ImageMetadata],
+) -> float:
     """Seconds to add to photo timestamps so they line up with the log.
 
     Photos without a timestamp and a GPS fix are ignored. With no located

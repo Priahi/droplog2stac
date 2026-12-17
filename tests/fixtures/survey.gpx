@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="droplog2stac" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>sample-survey</name>
+    <desc>Four-point GPX track</desc>
+  </metadata>
+  <trk>
+    <name>sample-survey</name>
+    <trkseg>
+      <trkpt lat="43.653226" lon="-79.383184">
+        <ele>156.3</ele>
+        <time>2024-06-15T18:00:00Z</time>
+      </trkpt>
+      <trkpt lat="43.653246" lon="-79.383164">
+        <ele>156.5</ele>
+        <time>2024-06-15T18:00:01Z</time>
+      </trkpt>
+      <trkpt lat="43.653266" lon="-79.383144">
+        <ele>156.7</ele>
+        <time>2024-06-15T18:00:02Z</time>
+      </trkpt>
+      <trkpt lat="43.653286" lon="-79.383124">
+        <ele>156.8</ele>
+        <time>2024-06-15T18:00:03Z</time>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>

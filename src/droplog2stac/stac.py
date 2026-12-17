@@ -140,7 +140,8 @@ def validate_item(item: dict, version: str | None = None) -> list[str]:
     """Return structural errors for one STAC Item. An empty list means it passed."""
     if not isinstance(item, dict):
         return ["item is not an object"]
-    label = item.get("id") if isinstance(item.get("id"), str) else "item"
+    item_id = item.get("id")
+    label = item_id if isinstance(item_id, str) else "item"
     errors: list[str] = []
     expected = version or item.get("stac_version")
     if item.get("type") != "Feature":
@@ -167,7 +168,8 @@ def validate_collection(collection: dict, items: list[dict], version: str | None
     """Return structural errors for a Collection and its items' shared extent."""
     if not isinstance(collection, dict):
         return ["collection is not an object"]
-    label = collection.get("id") if isinstance(collection.get("id"), str) else "collection"
+    collection_id = collection.get("id")
+    label = collection_id if isinstance(collection_id, str) else "collection"
     errors: list[str] = []
     expected = version or collection.get("stac_version")
     if collection.get("type") != "Collection":

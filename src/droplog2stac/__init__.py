@@ -1,4 +1,4 @@
-"""Convert drop logs and edge telemetry into STAC catalogs and GeoParquet."""
+"""Convert drone flight logs into STAC catalogs and GeoParquet."""
 
 from droplog2stac.catalog import BuildResult, build_catalog
 from droplog2stac.parser import parse_log

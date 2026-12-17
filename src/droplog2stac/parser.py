@@ -1,12 +1,14 @@
-"""Drop-log and edge-telemetry parsers.
+"""Drop-log, edge-telemetry, and flight-track parsers.
 
-Three public text forms share one column vocabulary:
+Drop logs use one column vocabulary in three text forms:
 
 * CSV, ``.dlog``, or ``.txt`` with a header row and ``#`` metadata comments
 * JSON Lines (``.jsonl``, ``.ndjson``), one object per line
 * A JSON array, or an object with a ``samples`` array
 
 A line or object ``{"type": "header", ...}`` sets metadata and is not a sample.
+PX4, ArduPilot, DJI, GPX, and GeoJSON tracks are read by ``tracks`` and then
+normalized into the same samples.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from pathlib import Path
 from droplog2stac.errors import DroplogError
 from droplog2stac.models import FlightLog, TelemetrySample
 from droplog2stac.timeutil import parse_timestamp
+from droplog2stac.tracks import apply_track_captures, detect_track_format, read_track
 
 _ALIASES: dict[str, tuple[str, ...]] = {
     "timestamp": ("timestamp", "timestamp_utc", "time", "datetime", "utc"),
@@ -42,7 +45,7 @@ _FALSE = {"0", "false", "no", "n", "f"}
 
 
 def parse_log(path: Path | str) -> FlightLog:
-    """Read a drop log from disk."""
+    """Read a flight log from disk."""
     source = Path(path)
     if not source.is_file():
         raise DroplogError(f"log not found: {source}")
@@ -50,19 +53,30 @@ def parse_log(path: Path | str) -> FlightLog:
         text = source.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise DroplogError(f"could not read log {source}: {exc.strerror}") from exc
+    except UnicodeDecodeError as exc:
+        raise DroplogError(f"could not read log {source}: not valid UTF-8") from exc
     if not text.strip():
         raise DroplogError(f"{source}: log is empty")
+    track_kind = detect_track_format(source, text)
+    if track_kind is None:
+        metadata, rows = _read_drop_log(source, text)
+        metadata.setdefault("source_format", "drop-log")
+        samples = _samples_from_rows(rows, source)
+    else:
+        metadata, rows = read_track(track_kind, text, source)
+        samples = apply_track_captures(_samples_from_rows(rows, source))
+    return FlightLog(samples=tuple(samples), metadata=metadata, source=source.name)
+
+
+def _read_drop_log(source: Path, text: str) -> tuple[dict[str, str], list[tuple[int, dict[str, object]]]]:
     kind = _detect_format(source, text)
     if kind == "json":
-        metadata, rows = _parse_json_document(text, source)
-    elif kind == "jsonl":
-        metadata, rows = _parse_jsonl(text, source)
-    elif kind == "csv":
-        metadata, rows = _parse_csv(text, source)
-    else:
-        raise DroplogError(f"{source}: unsupported log format {kind!r}")
-    samples = _samples_from_rows(rows, source)
-    return FlightLog(samples=tuple(samples), metadata=metadata, source=source.name)
+        return _parse_json_document(text, source)
+    if kind == "jsonl":
+        return _parse_jsonl(text, source)
+    if kind == "csv":
+        return _parse_csv(text, source)
+    raise DroplogError(f"{source}: unsupported log format {kind!r}")
 
 
 def _detect_format(path: Path, text: str) -> str:
@@ -82,7 +96,7 @@ def _detect_format(path: Path, text: str) -> str:
 def _parse_csv(text: str, source: Path) -> tuple[dict[str, str], list[tuple[int, dict]]]:
     metadata: dict[str, str] = {}
     kept: list[str] = []
-    for lineno, raw in enumerate(text.splitlines(), start=1):
+    for _lineno, raw in enumerate(text.splitlines(), start=1):
         stripped = raw.strip()
         if not stripped:
             continue
@@ -194,7 +208,7 @@ def _samples_from_rows(rows: list[tuple[int, dict]], source: Path) -> list[Telem
         where = f"{source}:{lineno}"
         samples.append(_sample_from_mapping(row, where))
     samples.sort(key=lambda sample: sample.timestamp)
-    for previous, current in zip(samples, samples[1:]):
+    for previous, current in zip(samples, samples[1:], strict=False):
         if previous.timestamp == current.timestamp:
             stamp = previous.timestamp.isoformat()
             raise DroplogError(f"{source}: duplicate timestamp {stamp}")
@@ -241,7 +255,7 @@ def _sample_from_mapping(row: dict, where: str) -> TelemetrySample:
     )
 
 
-def _require(row: dict, canonical: str, where: str):
+def _require(row: dict, canonical: str, where: str) -> object:
     value = _lookup(row, canonical)
     if value is None or value == "":
         names = ", ".join(_ALIASES[canonical])
@@ -249,7 +263,7 @@ def _require(row: dict, canonical: str, where: str):
     return value
 
 
-def _lookup(row: dict, canonical: str):
+def _lookup(row: dict, canonical: str) -> object | None:
     for name in _ALIASES[canonical]:
         if name in row and row[name] not in (None, ""):
             return row[name]

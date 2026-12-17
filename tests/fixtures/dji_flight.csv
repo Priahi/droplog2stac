@@ -1,0 +1,5 @@
+datetime(utc),latitude,longitude,height_above_takeoff(meters),altitude_above_seaLevel(meters),compass_heading(degrees),pitch(degrees),roll(degrees),gimbal_heading(degrees),gimbal_pitch(degrees),gimbal_roll(degrees)
+2024-06-15 18:00:00.000,43.653226,-79.383184,80.000,156.300,90.0,1.0,-0.5,90.0,-90.0,0.0
+2024-06-15 18:00:01.000,43.653246,-79.383164,80.200,156.500,90.0,0.5,0.0,90.0,-90.0,0.0
+2024-06-15 18:00:02.000,43.653266,-79.383144,80.400,156.700,92.0,0.0,0.2,92.0,-90.0,0.0
+2024-06-15 18:00:03.000,43.653286,-79.383124,80.500,156.800,92.0,0.0,0.0,92.0,-90.0,0.0
