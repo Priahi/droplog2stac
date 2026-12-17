@@ -1,0 +1,8 @@
+{
+  "id": "survey-20mm",
+  "focal_length_mm": 20,
+  "sensor_width_mm": 13.2,
+  "sensor_height_mm": 8.8,
+  "image_width_px": 4000,
+  "image_height_px": 3000
+}

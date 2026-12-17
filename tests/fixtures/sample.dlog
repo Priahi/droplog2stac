@@ -1,0 +1,7 @@
+# droplog 1
+# platform: synthetic-quad
+# description: Deterministic offline survey fixture
+timestamp_utc,lat,lon,alt_m,rel_alt_m,roll_deg,pitch_deg,yaw_deg,photo
+2024-06-15T18:00:00.000Z,37.422000,-122.084000,130.0,100.0,0.0,0.0,90.0,IMG_0001.JPG
+2024-06-15T18:00:02.000Z,37.422100,-122.084000,130.5,100.2,1.0,-2.0,90.0,IMG_0002.JPG
+2024-06-15T18:00:04.000Z,37.422200,-122.084000,131.0,100.4,0.0,0.0,92.0,IMG_0003.JPG

@@ -1,0 +1,3 @@
+{"type": "header", "platform": "edge-node", "description": "synthetic edge capture"}
+{"timestamp": "2024-07-01T00:00:00Z", "lat": 45.0, "lon": -120.0, "alt_m": 50, "rel_alt_m": 40, "roll_deg": 0, "pitch_deg": 0, "yaw_deg": 180}
+{"timestamp": "2024-07-01T00:00:01Z", "lat": 45.0001, "lon": -120.0, "alt_m": 50, "rel_alt_m": 40, "roll_deg": 0, "pitch_deg": 0, "yaw_deg": 180}
